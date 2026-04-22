@@ -9,25 +9,37 @@ import {minify} from 'html-minifier'
 
 const app = express()
 // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-app.use(express.static(path.resolve(import.meta.dirname, './static')))
+app.use(express.static(path.resolve(import.meta.dirname, './static'), {index: false}))
+
+let cachedHtml = ''
 
 const getMp3Metadata = async () => {
 	try {
 		await generatePodcastRss()
 		const mp3MetadataList: Mp3MetadataType[] = await listMp3Metadata()
-		const htmlList = mp3MetadataList
-			.map(metadata => `<li data-src="https://cdn.uoc.lv/${metadata.filename}">${metadata.title}</li>`)
-			.join('\n')
 
+		const episodes = mp3MetadataList.map(metadata => {
+			const numMatch = metadata.filename.match(/\d+/)
+			const num = numMatch ? parseInt(numMatch[0]) : 0
+			const year = new Date(metadata.createdAt).getFullYear()
+			return {
+				title: metadata.title,
+				src: `https://cdn.uoc.lv/${metadata.filename}`,
+				duration: metadata.duration,
+				number: num,
+				year
+			}
+		})
+
+		const episodesJson = JSON.stringify(episodes)
 		const template = await fs.readFile(path.resolve(import.meta.dirname, './static/index.html'), 'utf8')
 
-		const html_file = minify(
+		cachedHtml = minify(
 			template.replace(
-				/<ul\s+class=["']playlist["'][^>]*>[\s\S]*?<\/ul>/gi,
-				`<ul class="playlist">${htmlList}</ul>`
+				/const EPISODES = \/\*__EPISODES__\*\/\[\];/,
+				`const EPISODES = ${episodesJson};`
 			)
 		)
-		await fs.writeFile(path.resolve(import.meta.dirname, './static/index.html'), html_file, 'utf8')
 	} catch (error) {
 		console.error('Error fetching MP3 metadata:', error)
 	}
@@ -37,14 +49,22 @@ getMp3Metadata()
 
 setInterval(() => void getMp3Metadata(), 1000 * 60 * 30)
 
-app.get('/uoc.lv-podkasts-:episodeNumber', async (_, res) => {
-	try {
-		const html = await fs.readFile(path.resolve(import.meta.dirname, './static/index.html'), 'utf8')
-		res.send(html)
-	} catch (error) {
-		console.error('Error reading index.html:', error)
-		res.status(500).send('Internal Server Error')
+const serveHtml = async (_: express.Request, res: express.Response) => {
+	if (cachedHtml) {
+		res.send(cachedHtml)
+	} else {
+		try {
+			const html = await fs.readFile(path.resolve(import.meta.dirname, './static/index.html'), 'utf8')
+			res.send(html)
+		} catch (error) {
+			console.error('Error reading index.html:', error)
+			res.status(500).send('Internal Server Error')
+		}
 	}
-})
+}
 
-app.listen(80, () => console.log('Server running at http://localhost:80/'))
+app.get('/', serveHtml)
+app.get('/uoc.lv-podkasts-:episodeNumber', serveHtml)
+
+const port = parseInt(process.env.PORT || '80')
+app.listen(port, () => console.log(`Server running at http://localhost:${port}/`))

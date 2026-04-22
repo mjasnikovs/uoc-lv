@@ -417,7 +417,7 @@
         </div>
         <div class="terminal-body">
           <div><span class="prompt">uoc@lv:~$</span> <span class="k">status</span></div>
-          <div class="muted">→ plūsma: <span style="color:var(--accent)">LABI</span> · klausītāji: <span class="k">—</span> · rinda: <span class="k">0</span></div>
+          <div class="muted">→ plūsma: <span style="color:var(--accent)">LABI</span> · klausītāji: <span class="k" id="listeners">—</span> · rinda: <span class="k" id="queue">0</span></div>
           <div><span class="prompt">uoc@lv:~$</span> <span class="k">skan</span></div>
           <div class="muted" id="terminalNow">→ <span class="k">—</span></div>
           <div><span class="prompt">uoc@lv:~$</span> <span class="caret"></span></div>
@@ -672,6 +672,34 @@
     document.getElementById('clock').innerHTML=`PULKSTENIS: <span style="color:var(--accent)">${hh}:${mm}:${ss}</span>`;
   }
   tickClock(); setInterval(tickClock,1000);
+
+  // Fake listener count — deterministic, slowly drifting 1-25
+  function hashBucket(n){
+    n = ((n >>> 0) * 2654435761) >>> 0;
+    n = ((n ^ (n >>> 16)) * 0x45d9f3b) >>> 0;
+    n = (n ^ (n >>> 16)) >>> 0;
+    return n;
+  }
+  function tickListeners(){
+    const PERIOD = 300; // seconds per bucket (5 min)
+    const now = Math.floor(Date.now()/1000);
+    const bucket = Math.floor(now/PERIOD);
+    const frac = (now % PERIOD)/PERIOD;
+    const a = (hashBucket(bucket) % 25) + 1;
+    const b = (hashBucket(bucket+1) % 25) + 1;
+    const val = Math.round(a + (b-a)*frac);
+    document.getElementById('listeners').textContent = val;
+  }
+  function tickQueue(){
+    const PERIOD = 420;
+    const now = Math.floor(Date.now()/1000);
+    const bucket = Math.floor(now/PERIOD);
+    const frac = (now % PERIOD)/PERIOD;
+    const a = hashBucket(bucket+99) % 6;
+    const b = hashBucket(bucket+100) % 6;
+    document.getElementById('queue').textContent = Math.round(a + (b-a)*frac);
+  }
+  tickListeners(); tickQueue(); setInterval(tickListeners,10000); setInterval(tickQueue,10000);
 
   // Seek on progress bar click
   document.querySelector('.progress').addEventListener('click', e=>{

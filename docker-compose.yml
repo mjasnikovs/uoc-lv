@@ -78,25 +78,28 @@ services:
             test: "ss --listening --tcp | grep -P 'LISTEN.+:smtp' || exit 1"
             timeout: 3s
             retries: 0
-        mem_limit: 320m
+        mem_limit: 224m
 
     uoc-shop-mysql:
         image: mysql:5.6.33
         container_name: uoc-shop-mysql
         volumes:
             - ./mysqlData:/var/lib/mysql
+            - ./docker/mysql/memory.cnf:/etc/mysql/conf.d/zz-memory.cnf:ro
         networks:
             - uoc-network
         env_file:
             - ./.env.production
         restart: unless-stopped
-        mem_limit: 256m
+        mem_limit: 160m
 
     uoc-shop:
         image:  wordpress:6.0.1-php7.4-apache #wordpress:5.4.1-php7.2-apache
         container_name: uoc-shop
         volumes:
             - ./shop-wordpress-html:/var/www/html
+            - ./docker/apache2/mpm_prefork.conf:/etc/apache2/mods-enabled/mpm_prefork.conf:ro
+            - ./docker/php/zz-memory-tuning.ini:/usr/local/etc/php/conf.d/zz-memory-tuning.ini:ro
         networks:
             - uoc-network
         restart: unless-stopped
@@ -104,7 +107,7 @@ services:
             - uoc-shop-mysql
         env_file:
             - ./.env.production
-        mem_limit: 256m
+        mem_limit: 192m
 
 networks:
     uoc-network:

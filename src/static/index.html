@@ -16,10 +16,12 @@
 <meta property="og:locale" content="lv_LV" />
 <meta property="og:site_name" content="uoc.lv" />
 <meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07121f" />
 <link rel="shortcut icon" href="/favicon.ico" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Serif:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400&family=IBM+Plex+Serif:wght@400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400&family=IBM+Plex+Serif:wght@400&display=swap" rel="stylesheet"></noscript>
 <style>
   :root{
     --void:#07121f;
@@ -274,6 +276,7 @@
     cursor:pointer;
     transition:background .12s;
     position:relative;
+    contain:layout style;
   }
   .row:last-child{border-bottom:0}
   .row:hover{background:rgba(127,212,232,.04)}
@@ -420,7 +423,7 @@
   <header class="masthead">
     <div class="brand">
       <div class="mark">
-        <img src="/assets/logo-pixel.svg" alt="UOC.LV" />
+        <img src="/assets/logo-pixel.svg" alt="UOC.LV" width="78" height="78" fetchpriority="high" />
       </div>
       <div>
         <div class="wordmark">UOC<span class="dot">.</span>LV</div>
@@ -655,8 +658,8 @@
   }
 
   // Audio events
-  audioPlayer.addEventListener('play', ()=>{ isPlaying=true; updatePlayBtn(); });
-  audioPlayer.addEventListener('pause', ()=>{ isPlaying=false; updatePlayBtn(); });
+  audioPlayer.addEventListener('play', ()=>{ isPlaying=true; updatePlayBtn(); cancelAnimationFrame(waveRaf); animWave(); });
+  audioPlayer.addEventListener('pause', ()=>{ isPlaying=false; updatePlayBtn(); cancelAnimationFrame(waveRaf); animWave(); });
   audioPlayer.addEventListener('ended', ()=>{
     const next = currentIndex + 1;
     if(next < EPISODES.length) loadAndPlay(next);
@@ -700,17 +703,22 @@
   const wave = document.getElementById('wave');
   for(let i=0;i<48;i++) wave.appendChild(document.createElement('span'));
   let t=0;
+  let waveRaf=0;
   function animWave(){
     t+=1;
-    [...wave.children].forEach((b,i)=>{
+    const bars = wave.children;
+    for(let i=0;i<bars.length;i++){
       const v = isPlaying
         ? 4 + Math.abs(Math.sin((i*0.35)+t*0.08))*20 + (Math.sin(i*1.3+t*0.12))*4
         : 2 + Math.abs(Math.sin(i*0.3))*2;
-      b.style.height = Math.max(2,v)+'px';
-    });
-    requestAnimationFrame(animWave);
+      bars[i].style.height = Math.max(2,v)+'px';
+    }
+    if(isPlaying) waveRaf=requestAnimationFrame(animWave);
   }
-  animWave();
+  // Set initial static state
+  for(let i=0;i<wave.children.length;i++){
+    wave.children[i].style.height = Math.max(2, 2 + Math.abs(Math.sin(i*0.3))*2)+'px';
+  }
 
   // Clock
   function tickClock(){

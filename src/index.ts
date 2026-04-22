@@ -1,6 +1,7 @@
 import fs from 'fs/promises'
 import path from 'path'
 import express from 'express'
+import compression from 'compression'
 
 import {generatePodcastRss} from './generatePodcastRss.js'
 import {listMp3Metadata} from './mp3Metadata.js'
@@ -8,8 +9,13 @@ import type {Mp3MetadataType} from './mp3Metadata.js'
 import {minify} from 'html-minifier'
 
 const app = express()
+app.disable('x-powered-by')
+app.use(compression())
 // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-app.use(express.static(path.resolve(import.meta.dirname, './static'), {index: false}))
+app.use(express.static(path.resolve(import.meta.dirname, './static'), {
+	index: false,
+	maxAge: '1h',
+}))
 
 let cachedHtml = ''
 
@@ -73,6 +79,7 @@ getMp3Metadata()
 setInterval(() => void getMp3Metadata(), 1000 * 60 * 30)
 
 const serveHtml = async (_: express.Request, res: express.Response) => {
+	res.set('Cache-Control', 'no-cache')
 	if (cachedHtml) {
 		res.send(cachedHtml)
 	} else {

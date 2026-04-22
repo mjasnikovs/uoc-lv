@@ -4,7 +4,7 @@
 	"type": "module",
 	"main": "src/index.ts",
 	"scripts": {
-		"start": "npm run compile-and-run",
+		"start": "npm run build && npm run copy-static && node --enable-source-maps --env-file=.env.production ./dist/src/index.js",
 		"dev": "npx nodemon --watch ./src -e ts,html --exec \"npm run compile-and-run\"",
 		"compile-and-run": "npm run build || exit 1 && npm run copy-static && node --enable-source-maps --env-file=.env.development ./dist/src/index.js",
 		"copy-static": "mkdir ./dist/src/static && cp -r ./src/static/* ./dist/src/static/",

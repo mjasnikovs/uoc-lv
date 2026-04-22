@@ -15,21 +15,21 @@
 	"description": "UOCLV - static website",
 	"devDependencies": {
 		"@eslint/js": "9.29.0",
-		"@types/compression": "^1.8.1",
+		"@types/compression": "1.8.1",
 		"@types/express": "5.0.3",
 		"@types/html-minifier": "4.0.5",
 		"@types/node": "24.0.3",
 		"eslint": "9.29.0",
-		"lighthouse": "^13.1.0",
+		"lighthouse": "13.1.0",
 		"typescript-eslint": "8.34.1"
 	},
 	"dependencies": {
-		"@playwright/test": "^1.59.1",
-		"compression": "^1.8.1",
+		"@playwright/test": "1.59.1",
+		"compression": "1.8.1",
 		"express": "5.1.0",
 		"html-minifier": "4.0.0",
 		"music-metadata": "11.3.0",
-		"playwright": "^1.59.1",
+		"playwright": "1.59.1",
 		"typescript": "5.8.3"
 	},
 	"repository": {

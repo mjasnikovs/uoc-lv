@@ -12,6 +12,8 @@ services:
             - uoc-network
         env_file:
             - ./.env.production
+        restart: unless-stopped
+        mem_limit: 128m
 
     uoc-nginx:
         build:
@@ -28,7 +30,21 @@ services:
             - ./certbot/conf:/etc/letsencrypt
             - ./certbot/www:/var/www/certbot
             - ./cdn:/var/www/cdn
-            - ./baltijas_autoserviss:/var/www/baltijas_autoserviss
+        # Reload every 6h so renewed certs are picked up without restarting the container.
+        command: /bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'
+        mem_limit: 64m
+
+    uoc-certbot:
+        image: certbot/certbot:latest
+        container_name: uoc-certbot
+        restart: unless-stopped
+        volumes:
+            - ./certbot/conf:/etc/letsencrypt
+            - ./certbot/www:/var/www/certbot
+        # Attempt renewal every 12h. Certbot only contacts Let's Encrypt when a
+        # certificate is within 30 days of expiry, so this is safe to run often.
+        entrypoint: /bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done;'
+        mem_limit: 64m
 
     mailserver:
         image: docker.io/mailserver/docker-mailserver:12.1.0
@@ -62,6 +78,7 @@ services:
             test: "ss --listening --tcp | grep -P 'LISTEN.+:smtp' || exit 1"
             timeout: 3s
             retries: 0
+        mem_limit: 320m
 
     uoc-shop-mysql:
         image: mysql:5.6.33
@@ -72,6 +89,8 @@ services:
             - uoc-network
         env_file:
             - ./.env.production
+        restart: unless-stopped
+        mem_limit: 256m
 
     uoc-shop:
         image:  wordpress:6.0.1-php7.4-apache #wordpress:5.4.1-php7.2-apache
@@ -85,16 +104,7 @@ services:
             - uoc-shop-mysql
         env_file:
             - ./.env.production
-
-    uoc-certbot:
-        container_name: uoc-certbot
-        image: certbot/certbot:v1.32.2
-        depends_on:
-            - uoc-nginx
-        volumes:
-            - ./certbot/conf:/etc/letsencrypt
-            - ./certbot/www:/var/www/certbot
-        command: certonly --webroot -w /var/www/certbot --force-renewal --email mjasnikovs@gmail.com -d uoc.lv --agree-tos
+        mem_limit: 256m
 
 networks:
     uoc-network:

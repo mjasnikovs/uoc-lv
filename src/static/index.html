@@ -219,8 +219,9 @@
   }
   .ctrl:hover{color:var(--accent);border-color:var(--accent);background:rgba(127,212,232,.06)}
   .ctrl.play{width:auto;padding:0 14px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);border-color:var(--accent)}
-  .progress{height:3px;background:var(--line);position:relative;margin-top:4px}
-  .progress-bar{position:absolute;left:0;top:0;height:100%;width:0%;background:var(--accent);box-shadow:0 0 8px var(--accent);transition:width .3s}
+  .progress{height:15px;position:relative;margin-top:4px;cursor:pointer}
+  .progress::before{content:"";position:absolute;left:0;right:0;top:6px;height:3px;background:var(--line)}
+  .progress-bar{position:absolute;left:0;top:6px;height:3px;width:0%;background:var(--accent);box-shadow:0 0 8px var(--accent);transition:width .3s;pointer-events:none}
 
   .stats{
     display:grid;grid-template-columns:repeat(4,1fr);
@@ -290,7 +291,6 @@
     text-overflow:ellipsis;overflow:hidden;white-space:nowrap;
   }
   .row.playing .row-title{color:var(--accent)}
-  .row-date{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-mute)}
   .row-dur{font-family:var(--mono);font-size:11px;color:var(--ink-dim);letter-spacing:.06em;text-align:right}
   .row-act{display:flex;justify-content:flex-end;color:var(--ink-mute)}
   .row:hover .row-act{color:var(--accent)}
@@ -352,7 +352,7 @@
     .stat:nth-child(2){border-right:0}
     .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
     .row{grid-template-columns: 60px 1fr 60px;gap:12px}
-    .row-date, .row-dur{display:none}
+    .row-dur{display:none}
     .footer{grid-template-columns:1fr}
     .nav a:not(.active){display:none}
     .masthead{grid-template-columns:1fr}
@@ -371,7 +371,7 @@
     </div>
     <div class="right">
       <span>ARHĪVS: <span style="color:var(--accent)" id="archiveCount">— / —</span></span>
-      <span>DARBĪBĀ: <span style="color:var(--ink-dim)">14 GADI · 06 MĒN.</span></span>
+      <span>DARBĪBĀ: <span style="color:var(--ink-dim)" id="uptime">— GADI · — MĒN.</span></span>
       <span id="clock">—</span>
     </div>
   </div>
@@ -448,7 +448,7 @@
     </div>
     <div class="stat">
       <div class="stat-k">Aktīvi kopš</div>
-      <div class="stat-v">2011<span class="unit">MMXI</span></div>
+      <div class="stat-v" id="sinceYear">—<span class="unit">—</span></div>
     </div>
     <div class="stat">
       <div class="stat-k">Ēterā stundas</div>
@@ -532,7 +532,7 @@
   </section>
 
   <div class="colophon">
-    <div>© 2011–2026 UOC.LV · <span class="accent">Lūdzu, klausies katru epizodi vienādi.</span></div>
+    <div>© __SINCE__–__NOW__ UOC.LV · <span class="accent">Lūdzu, klausies katru epizodi vienādi.</span></div>
     <div>v3.11 · Studija · <span class="accent">Rīga</span></div>
   </div>
 
@@ -541,7 +541,7 @@
 
 <script>
   // Episode data injected by server — replaced at runtime
-  // Each entry: { title, src, duration, number, year }
+  // Each entry: { title, src, duration, number }
   const EPISODES = /*__EPISODES__*/[];
 
   const dossier = document.getElementById('dossier');
@@ -575,7 +575,6 @@
       row.innerHTML = `
         <div class="row-num"><span class="hash">#</span>${ep.number}</div>
         <div class="row-title">${escHtml(ep.title)}</div>
-        <div class="row-date">${ep.year}</div>
         <div class="row-dur">${fmtDur(ep.duration)}</div>
         <div class="row-act">▶</div>`;
       row.onclick = ()=> loadAndPlay(i);
@@ -673,6 +672,33 @@
     document.getElementById('clock').innerHTML=`PULKSTENIS: <span style="color:var(--accent)">${hh}:${mm}:${ss}</span>`;
   }
   tickClock(); setInterval(tickClock,1000);
+
+  // Seek on progress bar click
+  document.querySelector('.progress').addEventListener('click', e=>{
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    if(!audioPlayer.src && EPISODES.length){
+      const ep = EPISODES[currentIndex];
+      audioPlayer.src = ep.src;
+      audioPlayer.load();
+      updateNowPlaying(ep);
+      render(document.getElementById('q').value);
+    }
+    if(audioPlayer.duration){
+      audioPlayer.currentTime = ratio * audioPlayer.duration;
+      audioPlayer.play();
+      isPlaying = true;
+      updatePlayBtn();
+    } else {
+      audioPlayer.addEventListener('loadedmetadata', function onMeta(){
+        audioPlayer.removeEventListener('loadedmetadata', onMeta);
+        audioPlayer.currentTime = ratio * audioPlayer.duration;
+        audioPlayer.play();
+        isPlaying = true;
+        updatePlayBtn();
+      });
+    }
+  });
 
   // Search
   document.getElementById('q').addEventListener('input', e=> render(e.target.value));

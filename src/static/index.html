@@ -30,7 +30,7 @@
     --line-2:#2b547e;
     --ink:#d8e8f0;
     --ink-dim:#8fb0c7;
-    --ink-mute:#4a6a82;
+    --ink-mute:#6a8da8;
     --accent:#7fd4e8;
     --accent-soft:#4fa7bd;
     --accent-glow: 0 0 0 rgba(127,212,232,0);
@@ -175,8 +175,8 @@
     background:rgba(127,212,232,.03);
   }
   .terminal-head .lights{display:flex;gap:6px}
-  .terminal-head .lights i{width:8px;height:8px;border-radius:50%;background:var(--line-2);display:inline-block}
-  .terminal-head .lights i.on{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+  .terminal-head .lights span{width:8px;height:8px;border-radius:50%;background:var(--line-2);display:inline-block}
+  .terminal-head .lights span.on{background:var(--accent);box-shadow:0 0 6px var(--accent)}
   .terminal-body{padding:18px 18px 20px;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--ink-dim)}
   .terminal-body .prompt{color:var(--accent)}
   .terminal-body .caret{display:inline-block;width:7px;height:14px;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:blink 1s step-end infinite}
@@ -198,8 +198,8 @@
   .waveform{
     display:flex;gap:2px;align-items:flex-end;height:28px;
   }
-  .waveform i{display:block;width:3px;background:var(--accent);opacity:.7}
-  .waveform.paused i{opacity:.3;background:var(--ink-mute)}
+  .waveform span{display:block;width:3px;background:var(--accent);opacity:.7}
+  .waveform.paused span{opacity:.3;background:var(--ink-mute)}
   .now-meta{
     display:flex;justify-content:space-between;align-items:center;
     font-size:11px;color:var(--ink-mute);letter-spacing:.08em;
@@ -345,8 +345,9 @@
   .colophon .accent{color:var(--accent)}
 
 
-  /* hide audio element but keep it functional */
-  audio{position:absolute;left:-9999px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  audio{display:none}
 
   @media (max-width: 880px){
     .orientation{grid-template-columns:1fr}
@@ -414,11 +415,11 @@
   </div>
 </div>
 
-<div class="shell">
+<main class="shell">
 
   <header class="masthead">
     <div class="brand">
-      <div class="mark" aria-label="UOC.LV">
+      <div class="mark">
         <img src="/assets/logo-pixel.svg" alt="UOC.LV" />
       </div>
       <div>
@@ -450,7 +451,7 @@
       <div class="terminal">
         <div class="terminal-head">
           <span>tty/uoc-01 — draudze.sh</span>
-          <span class="lights"><i class="on"></i><i class="on"></i><i></i></span>
+          <span class="lights" aria-hidden="true"><span class="on"></span><span class="on"></span><span></span></span>
         </div>
         <div class="terminal-body">
           <div><span class="prompt">uoc@lv:~$</span> <span class="k">status</span></div>
@@ -464,17 +465,18 @@
       <div class="now">
         <div class="now-h"><span class="live">● Skan tagad</span><span>JAUNĀKĀ EPIZODE</span></div>
         <div class="now-title" id="nowTitle"><span class="now-num">—</span>—</div>
-        <div class="waveform" id="wave"></div>
-        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="waveform" id="wave" aria-hidden="true"></div>
+        <div class="progress" role="slider" aria-label="Atskaņošanas progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressControl"><div class="progress-bar" id="progressBar"></div></div>
         <div class="now-meta">
           <span id="timeDisplay">00:00:00 / 00:00:00</span>
           <div class="ctrls">
-            <button class="ctrl" title="Iepriekšējā" id="prevBtn">⟨</button>
-            <button class="ctrl play" id="playBtn">▶ Atskaņot</button>
-            <button class="ctrl" title="Nākamā" id="nextBtn">⟩</button>
+            <button class="ctrl" aria-label="Iepriekšējā epizode" id="prevBtn">⟨</button>
+            <button class="ctrl play" aria-label="Atskaņot vai pauzēt" id="playBtn">▶ Atskaņot</button>
+            <button class="ctrl" aria-label="Nākamā epizode" id="nextBtn">⟩</button>
             <div class="vol">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
-              <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="100" title="Skaļums" />
+              <label for="volSlider" class="sr-only">Skaļums</label>
+              <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="100" />
             </div>
           </div>
         </div>
@@ -482,7 +484,7 @@
     </div>
   </section>
 
-  <section class="stats">
+  <section class="stats" aria-label="Statistika">
     <div class="stat">
       <div class="stat-k">Kopējais epizožu skaits</div>
       <div class="stat-v"><span class="accent" id="statTotal">—</span><span class="unit">epizodes</span></div>
@@ -508,7 +510,7 @@
 
     <div class="filters">
       <div class="search">
-        <span style="color:var(--accent)">⌕</span>
+        <label for="q" style="color:var(--accent)">⌕</label>
         <input id="q" placeholder="Meklēt epizodi, tēmu, numuru..." />
       </div>
     </div>
@@ -516,7 +518,7 @@
     <div class="dossier" id="dossier"></div>
   </section>
 
-  <section class="footer">
+  <footer class="footer">
     <div class="foot-col">
       <h3>Apstiprinātie kanāli</h3>
       <div class="channels">
@@ -570,14 +572,14 @@
         <div class="motto-sig">— UOC.LV, miers un laipnība</div>
       </div>
     </div>
-  </section>
+  </footer>
 
   <div class="colophon">
     <div>© __SINCE__–__NOW__ UOC.LV · <span class="accent">Lūdzu, klausies katru epizodi vienādi.</span></div>
     <div>v3.11 · Studija · <span class="accent">Rīga</span></div>
   </div>
 
-</div>
+</main>
 
 
 <script>
@@ -613,12 +615,16 @@
       if(f && !hay.includes(f)) return;
       const row = document.createElement('div');
       row.className = 'row' + (i===currentIndex ? ' playing':'');
+      row.setAttribute('role', 'button');
+      row.setAttribute('tabindex', '0');
+      row.setAttribute('aria-label', `Atskaņot epizodi #${ep.number}: ${escHtml(ep.title)}`);
       row.innerHTML = `
         <div class="row-num"><span class="hash">#</span>${ep.number}</div>
         <div class="row-title">${escHtml(ep.title)}</div>
         <div class="row-dur">${fmtDur(ep.duration)}</div>
-        <div class="row-act">▶</div>`;
+        <div class="row-act" aria-hidden="true">▶</div>`;
       row.onclick = ()=> loadAndPlay(i);
+      row.onkeydown = (e)=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();loadAndPlay(i);} };
       dossier.appendChild(row);
     });
   }
@@ -660,7 +666,9 @@
     const cur = audioPlayer.currentTime;
     const dur = audioPlayer.duration || 0;
     timeDisplay.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
-    progressBar.style.width = dur ? `${(cur/dur)*100}%` : '0%';
+    const pct = dur ? Math.round((cur/dur)*100) : 0;
+    progressBar.style.width = pct+'%';
+    document.getElementById('progressControl').setAttribute('aria-valuenow', pct);
   });
 
   // Controls
@@ -690,7 +698,7 @@
 
   // Waveform animation
   const wave = document.getElementById('wave');
-  for(let i=0;i<48;i++) wave.appendChild(document.createElement('i'));
+  for(let i=0;i<48;i++) wave.appendChild(document.createElement('span'));
   let t=0;
   function animWave(){
     t+=1;

@@ -36,6 +36,8 @@ const getMp3Metadata = async () => {
 		})
 
 		const episodesJson = JSON.stringify(episodes)
+		const totalEpisodes = episodes.length
+		const totalHours = Math.round(episodes.reduce((s, e) => s + e.duration, 0) / 3600)
 
 		const now = new Date()
 		const start = new Date('2011-06-12')
@@ -68,6 +70,8 @@ const getMp3Metadata = async () => {
 				.replace('Kopš MMXI', `Kopš ${toRoman(startYear)}`)
 				.replace('__SINCE__', String(startYear))
 				.replace('__NOW__', String(now.getFullYear()))
+				.replace('__TOTAL_EPISODES__', String(totalEpisodes))
+				.replace('__TOTAL_HOURS__', `~${totalHours}`)
 		)
 	} catch (error) {
 		console.error('Error fetching MP3 metadata:', error)

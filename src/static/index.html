@@ -490,7 +490,7 @@
   <section class="stats" aria-label="Statistika">
     <div class="stat">
       <div class="stat-k">Kopējais epizožu skaits</div>
-      <div class="stat-v"><span class="accent" id="statTotal">—</span><span class="unit">epizodes</span></div>
+      <div class="stat-v"><span class="accent" id="statTotal">__TOTAL_EPISODES__</span><span class="unit">epizodes</span></div>
     </div>
     <div class="stat">
       <div class="stat-k">Aktīvi kopš</div>
@@ -498,7 +498,7 @@
     </div>
     <div class="stat">
       <div class="stat-k">Ēterā stundas</div>
-      <div class="stat-v" id="statHours">—<span class="unit">stundas</span></div>
+      <div class="stat-v" id="statHours">__TOTAL_HOURS__<span class="unit">stundas</span></div>
     </div>
     <div class="stat">
       <div class="stat-k">Studijas atrašanās vieta</div>
@@ -689,11 +689,8 @@
   // Populate stats
   if(EPISODES.length){
     const total = EPISODES.length;
-    document.getElementById('statTotal').textContent = total;
     document.getElementById('archiveCount').textContent = `${total} / ${total}`;
     document.getElementById('tagEpCount').textContent = `Epizode ${EPISODES[0].number}`;
-    const totalHours = Math.round(EPISODES.reduce((s,e)=>s+e.duration,0)/3600);
-    document.getElementById('statHours').innerHTML = `~${totalHours}<span class="unit">stundas</span>`;
     updateNowPlaying(EPISODES[0]);
   }
 

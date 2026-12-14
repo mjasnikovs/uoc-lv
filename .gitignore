@@ -6,3 +6,14 @@ distTest
 *.temp
 .env.production
 cdn
+
+# Server data (never commit)
+certbot/
+mailserver/config/
+mailserver/logs/
+mailserver/mail/
+mailserver/mail-state/
+mariadbData/
+mysqlData/
+postgresqlData/
+shop-wordpress-html/

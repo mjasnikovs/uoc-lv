@@ -47,7 +47,7 @@ services:
         mem_limit: 64m
 
     mailserver:
-        image: docker.io/mailserver/docker-mailserver:12.1.0
+        image: docker.io/mailserver/docker-mailserver:17.0.0
         container_name: mailserver
         # If the FQDN for your mail-server is only two labels (eg: example.com),
         # you can assign this entirely to `hostname` and remove `domainname`.
@@ -64,9 +64,9 @@ services:
             - '587:587' # ESMTP (explicit TLS => STARTTLS)
             - '993:993' # IMAP4 (implicit TLS)
         volumes:
-            - ./mailserver/mail/:/mailserver/mail/
-            - ./mailserver/mail-state/:/mailserver/mail-state/
-            - ./mailserver/logs/:/mailserver/log/
+            - ./mailserver/mail/:/var/mail/
+            - ./mailserver/mail-state/:/var/mail-state/
+            - ./mailserver/logs/:/var/log/mail/
             - ./mailserver/config/:/tmp/docker-mailserver/
             # - ./etc/localtime:/etc/localtime:ro
             - ./certbot/conf:/etc/letsencrypt
@@ -81,10 +81,10 @@ services:
         mem_limit: 224m
 
     uoc-shop-mysql:
-        image: mysql:5.6.33
+        image: mariadb:11.4
         container_name: uoc-shop-mysql
         volumes:
-            - ./mysqlData:/var/lib/mysql
+            - ./mariadbData:/var/lib/mysql
             - ./docker/mysql/memory.cnf:/etc/mysql/conf.d/zz-memory.cnf:ro
         networks:
             - uoc-network
@@ -94,7 +94,7 @@ services:
         mem_limit: 160m
 
     uoc-shop:
-        image:  wordpress:6.0.1-php7.4-apache #wordpress:5.4.1-php7.2-apache
+        image: wordpress:php8.3-apache
         container_name: uoc-shop
         volumes:
             - ./shop-wordpress-html:/var/www/html

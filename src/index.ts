@@ -6,7 +6,7 @@ import compression from 'compression'
 import {generatePodcastRss} from './generatePodcastRss.js'
 import {listMp3Metadata} from './mp3Metadata.js'
 import type {Mp3MetadataType} from './mp3Metadata.js'
-import {minify} from 'html-minifier'
+import {minify} from 'html-minifier-terser'
 
 const app = express()
 app.disable('x-powered-by')
@@ -59,7 +59,7 @@ const getMp3Metadata = async () => {
 
 		const template = await fs.readFile(path.resolve(import.meta.dirname, './static/index.html'), 'utf8')
 
-		cachedHtml = minify(
+		cachedHtml = await minify(
 			template
 				.replace(
 					/const EPISODES = \/\*__EPISODES__\*\/\[\];/,
